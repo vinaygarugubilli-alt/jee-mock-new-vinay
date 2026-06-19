@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEE Advanced Mock Test Workspace</title>
+    <style>
+        :root { --primary: #2b579a; --primary-dark: #1e3a67; --success: #28a745; --danger: #ee1111; --border-color: #cccccc; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: #f3f4f6; color: #333; padding: 20px; }
+        header { background: var(--primary); color: white; padding: 15px 25px; margin-bottom: 25px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 1400px; margin: 0 auto; }
+        .hidden { display: none !important; }
+        .card { background: white; border: 1px solid var(--border-color); border-radius: 6px; padding: 25px; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+        h2 { margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--primary); color: var(--primary-dark); font-size: 1.4rem; }
+        h3 { color: #444; font-size: 1.15rem; margin-bottom: 15px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 0.9rem; color: #4a5568; }
+        input[type="text"], input[type="number"], select { width: 100%; padding: 10px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 0.95rem; }
+        .upload-box { border: 2px dashed #a0aec0; padding: 20px; text-align: center; background: #f8f9fa; border-radius: 4px; cursor: pointer; margin-bottom: 10px; }
+        .preview-img { max-width: 100%; max-height: 250px; margin-top: 15px; border: 1px solid #ddd; border-radius: 4px; display: block; }
+        button { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 0.95rem; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-secondary { background: #4a5568; color: white; }
+        .btn-danger { background: var(--danger); color: white; }
+        .project-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; margin-top: 15px; }
+        .project-item { border: 1px solid var(--border-color); padding: 20px; background: #fff; border-radius: 6px; cursor: pointer; }
+        .editor-workspace { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 25px; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th, td { padding: 12px; border: 1px solid #e2e8f0; text-align: left; }
+        th { background: #edf2f7; font-weight: 600; }
+        .thumbnail-cell img { max-width: 60px; max-height: 40px; border-radius: 2px; object-fit: contain; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 id="app-title">Teacher Admin - JEE Advanced Test Station</h1>
+        <div id="header-actions">
+            <button class="btn-secondary hidden" id="back-to-owner-btn" onclick="showOwnerPanel()">Back to Project Lounge</button>
+        </div>
+    </header>
+
+    <div id="owner-panel-view" class="view-section">
+        <div class="card">
+            <h2>Add New Practice Project Track</h2>
+            <div style="display: flex; gap: 15px;">
+                <input type="text" id="new-project-name" placeholder="e.g., JEE Mains 2026 Jan 16 Shift - 1" style="flex-grow: 1;">
+                <button class="btn-primary" onclick="createNewProject()">Save Project Configuration</button>
+            </div>
+            <p style="margin-top: 15px; color: #666;">Note: Students should select tests and launch the exam via <b>new.html</b>.</p>
+        </div>
+
+        <div class="card">
+            <h2>Saved Dynamic Question Clusters</h2>
+            <div class="project-list" id="projects-container"></div>
+        </div>
+    </div>
+
+    <div id="editor-view" class="view-section hidden">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+                <h2 id="editor-project-title" style="margin:0; border:none;">Editing Workspace Matrix</h2>
+                <button class="btn-secondary" onclick="showOwnerPanel()">Return Back</button>
+            </div>
+        </div>
+
+        <div class="editor-workspace">
+            <div class="card">
+                <h3>Add Question Details</h3>
+                <div class="form-group">
+                    <label>Subject Track</label>
+                    <select id="q-subject">
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Maths">Mathematics</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Question Type</label>
+                    <select id="q-type" onchange="toggleFormInputs()">
+                        <option value="Single">Single Correct Option</option>
+                        <option value="Multiple">Multiple Correct Options</option>
+                        <option value="Integer">Integer Type</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Question Image</label>
+                    <div class="upload-box" onclick="document.getElementById('q-image-file').click()">
+                        <p>Click to Upload Image</p>
+                        <input type="file" id="q-image-file" accept="image/*" style="display:none;" onchange="handleImageSelection(this)">
+                    </div>
+                    <input type="text" id="q-image-url" placeholder="Or Paste Image URL..." oninput="handleImageUrlInput(this.value)">
+                    <img id="image-upload-preview" class="preview-img hidden" alt="Preview">
+                </div>
+                <div class="form-group">
+                    <label>Assign Correct Answer Key</label>
+                    <div id="answer-selection-zone" style="background: #edf2f7; padding: 15px; border-radius: 6px;"></div>
+                </div>
+                <button class="btn-primary" style="width:100%; margin-top:15px;" onclick="addQuestionToProject()">Commit Question Entry</button>
+            </div>
+
+            <div class="card">
+                <h3>Committed Questions</h3>
+                <div style="overflow-y:auto; max-height:650px; margin-top: 15px;">
+                    <table id="questions-table">
+                        <thead>
+                            <tr>
+                                <th>No.</th>
+                                <th>Snippet</th>
+                                <th>Subject</th>
+                                <th>Type</th>
+                                <th>Key</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="questions-table-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let projects = {};
+    let activeProjectId = null;
+    let base64ImageStorageString = "";
+
+    window.onload = function() {
+        initLocalStorageSystem();
+        showOwnerPanel();
+        toggleFormInputs();
+    };
+
+    function initLocalStorageSystem() {
+        const localData = localStorage.getItem('jee_advanced_workspace_projects');
+        if (localData) { try { projects = JSON.parse(localData); } catch(e) { projects = {}; } }
+    }
+
+    function saveToStorageDevice() { localStorage.setItem('jee_advanced_workspace_projects', JSON.stringify(projects)); }
+
+    function switchActiveViewSection(viewId) {
+        document.querySelectorAll('.view-section').forEach(section => section.classList.add('hidden'));
+        document.getElementById(viewId).classList.remove('hidden');
+        document.getElementById('back-to-owner-btn').classList.toggle('hidden', viewId === 'owner-panel-view');
+    }
+
+    function showOwnerPanel() {
+        switchActiveViewSection('owner-panel-view');
+        const container = document.getElementById('projects-container');
+        container.innerHTML = '';
+
+        Object.values(projects).forEach(project => {
+            const el = document.createElement('div');
+            el.className = 'project-item';
+            el.innerHTML = `
+                <div style="font-weight:bold; color:var(--primary); font-size:1.1rem;">${project.name}</div>
+                <div style="font-size:0.85rem; color:#666; margin: 10px 0;">Total Questions: ${project.questions.length}</div>
+                <div style="display:flex; gap:8px;">
+                    <button class="btn-primary" onclick="loadProjectWorkspace('${project.id}')">Edit Items</button>
+                    <button class="btn-danger" onclick="actionDeleteProject('${project.id}')">Delete</button>
+                </div>
+            `;
+            container.appendChild(el);
+        });
+    }
+
+    function createNewProject() {
+        const name = document.getElementById('new-project-name').value.trim();
+        if (!name) return alert('Specify a project name.');
+        const id = 'proj_' + Date.now();
+        projects[id] = { id: id, name: name, questions: [] };
+        saveToStorageDevice();
+        document.getElementById('new-project-name').value = '';
+        showOwnerPanel();
+    }
+
+    function actionDeleteProject(id) {
+        if(confirm("Confirm removal?")) { delete projects[id]; saveToStorageDevice(); showOwnerPanel(); }
+    }
+
+    function loadProjectWorkspace(id) {
+        activeProjectId = id;
+        switchActiveViewSection('editor-view');
+        document.getElementById('editor-project-title').innerText = `Editing: ${projects[id].name}`;
+        rebuildQuestionsOverviewTable();
+        resetImageUploadFields();
+    }
+
+    function handleImageSelection(input) {
+        const file = input.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            base64ImageStorageString = e.target.result;
+            const preview = document.getElementById('image-upload-preview');
+            preview.src = base64ImageStorageString; preview.classList.remove('hidden');
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function handleImageUrlInput(urlValue) {
+        if(urlValue.trim() !== "") {
+            base64ImageStorageString = urlValue.trim();
+            const preview = document.getElementById('image-upload-preview');
+            preview.src = base64ImageStorageString; preview.classList.remove('hidden');
+        }
+    }
+
+    function resetImageUploadFields() {
+        base64ImageStorageString = "";
+        document.getElementById('q-image-file').value = "";
+        document.getElementById('q-image-url').value = "";
+        document.getElementById('image-upload-preview').classList.add('hidden');
+    }
+
+    function toggleFormInputs() {
+        const type = document.getElementById('q-type').value;
+        const answerZone = document.getElementById('answer-selection-zone');
+        if (type === 'Single') {
+            answerZone.innerHTML = `<select id="correct-ans-single"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>`;
+        } else if (type === 'Multiple') {
+            answerZone.innerHTML = `
+                <div style="display:flex; gap:15px;">
+                    <label><input type="checkbox" class="correct-ans-multi" value="A"> A</label>
+                    <label><input type="checkbox" class="correct-ans-multi" value="B"> B</label>
+                    <label><input type="checkbox" class="correct-ans-multi" value="C"> C</label>
+                    <label><input type="checkbox" class="correct-ans-multi" value="D"> D</label>
+                </div>`;
+        } else {
+            answerZone.innerHTML = `<input type="number" id="correct-ans-integer" placeholder="Target Value">`;
+        }
+    }
+
+    function addQuestionToProject() {
+        if (!base64ImageStorageString) return alert('Upload an image first.');
+        const type = document.getElementById('q-type').value;
+        let correct;
+        if (type === 'Single') correct = [document.getElementById('correct-ans-single').value];
+        else if (type === 'Multiple') correct = Array.from(document.querySelectorAll('.correct-ans-multi:checked')).map(cb => cb.value);
+        else correct = document.getElementById('correct-ans-integer').value.trim();
+
+        if (type === 'Multiple' && correct.length === 0) return alert('Select at least one checkbox.');
+        if (type === 'Integer' && !correct) return alert('Integer key cannot be empty.');
+
+        projects[activeProjectId].questions.push({
+            id: 'q_' + Date.now(), subject: document.getElementById('q-subject').value,
+            type: type, image: base64ImageStorageString, correct: correct
+        });
+        saveToStorageDevice();
+        resetImageUploadFields();
+        rebuildQuestionsOverviewTable();
+    }
+
+    function deleteQuestionItem(index) {
+        if(confirm("Delete question?")) {
+            projects[activeProjectId].questions.splice(index, 1);
+            saveToStorageDevice(); rebuildQuestionsOverviewTable();
+        }
+    }
+
+    function rebuildQuestionsOverviewTable() {
+        const tbody = document.getElementById('questions-table-body');
+        tbody.innerHTML = '';
+        projects[activeProjectId].questions.forEach((q, idx) => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${idx + 1}</td>
+                <td class="thumbnail-cell"><img src="${q.image}"></td>
+                <td>${q.subject}</td>
+                <td>${q.type}</td>
+                <td>${Array.isArray(q.correct) ? q.correct.join(',') : q.correct}</td>
+                <td><button class="btn-danger" onclick="deleteQuestionItem(${idx})">X</button></td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+</script>
+</body>
+</html>

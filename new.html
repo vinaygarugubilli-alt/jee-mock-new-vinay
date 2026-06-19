@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - Available Mock Tests</title>
+    <style>
+        :root { --primary: #2b579a; --border-color: #cccccc; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
+        body { background-color: #f3f4f6; color: #333; padding: 30px; }
+        .container { max-width: 900px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 40px; }
+        h1 { color: var(--primary); font-size: 2.2rem; margin-bottom: 10px; }
+        p.subtitle { color: #555; font-size: 1.1rem; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; }
+        .card { background: white; border: 1px solid var(--border-color); border-radius: 8px; padding: 25px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); transition: transform 0.2s; }
+        .card:hover { transform: translateY(-5px); border-color: var(--primary); }
+        .card h3 { margin-bottom: 10px; color: #1e3a67; }
+        .card .info { color: #666; font-size: 0.95rem; margin-bottom: 20px; }
+        button { padding: 12px 20px; background: var(--primary); color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%; font-size: 1rem; }
+        button:hover { background: #1e3a67; }
+        .empty-state { text-align: center; padding: 50px; color: #777; font-size: 1.2rem; background: #fff; border-radius: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Student Mock Test Portal</h1>
+        <p class="subtitle">Select an available exam below. Exams run on a strict 3-hour NTA-style timer.</p>
+    </header>
+
+    <div id="test-grid" class="grid"></div>
+</div>
+
+<script>
+    window.onload = function() {
+        const localData = localStorage.getItem('jee_advanced_workspace_projects');
+        const grid = document.getElementById('test-grid');
+
+        if (!localData) {
+            showEmptyState();
+            return;
+        }
+
+        try {
+            const projects = JSON.parse(localData);
+            const projectKeys = Object.keys(projects);
+
+            if (projectKeys.length === 0) {
+                showEmptyState();
+                return;
+            }
+
+            projectKeys.forEach(id => {
+                const project = projects[id];
+                if (project.questions.length === 0) return; // Hide empty tests
+                
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <h3>${project.name}</h3>
+                    <div class="info">
+                        <strong>Questions:</strong> ${project.questions.length} <br>
+                        <strong>Duration:</strong> 3 Hours (180 Mins)
+                    </div>
+                    <button onclick="launchExam('${project.id}')">Start Exam Now</button>
+                `;
+                grid.appendChild(card);
+            });
+
+            if (grid.innerHTML === '') showEmptyState();
+
+        } catch(e) {
+            console.error("Storage parsing error", e);
+            showEmptyState();
+        }
+    };
+
+    function showEmptyState() {
+        document.getElementById('test-grid').innerHTML = `
+            <div class="empty-state" style="grid-column: 1 / -1;">
+                No active exams found in storage. Ask the administrator to create tests in Example.html first.
+            </div>`;
+    }
+
+    function launchExam(projectId) {
+        localStorage.setItem('jee_exam_active_project_id', projectId);
+        window.location.href = 'Terminal.html'; // Load the terminal directly
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JEE Advanced Mock Test Terminal</title>
+    <style>
+        :root { --primary: #2b579a; --primary-dark: #1e3a67; --success: #2d89ef; --danger: #ee1111; --border-color: #cccccc; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background-color: #f9f9f9; color: #333; padding: 15px; user-select: none; }
+        header { background: var(--primary); color: white; padding: 12px 20px; margin-bottom: 15px; border-radius: 4px; display: flex; justify-content: space-between; align-items: center; }
+        .container { max-width: 100%; margin: 0 auto; }
+        .hidden { display: none !important; }
+        .card { background: white; border: 1px solid var(--border-color); border-radius: 4px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        button { padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-secondary { background: #6c757d; color: white; }
+        
+        .nta-header { background: #fff; border: 1px solid var(--border-color); padding: 10px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; margin-bottom: 10px; }
+        #exam-timer-display { background: #fff3cd; color: #856404; padding: 5px 15px; border: 1px solid #ffeeba; border-radius: 4px; font-size: 1.1rem; }
+        
+        .nta-layout { display: grid; grid-template-columns: 3.2fr 0.8fr; gap: 15px; background: #fff; border: 1px solid var(--border-color); min-height: 600px; }
+        @media(max-width: 1024px) { .nta-layout { grid-template-columns: 1fr; } }
+        .nta-left { display: flex; flex-direction: column; border-right: 1px solid var(--border-color); }
+        .subject-bar { background: #e1e1e1; display: flex; border-bottom: 1px solid var(--border-color); }
+        .subject-tab { padding: 12px 24px; cursor: pointer; font-weight: bold; background: #d4d4d4; border-right: 1px solid var(--border-color); }
+        .subject-tab.active { background: var(--primary); color: white; }
+        .question-area { padding: 20px; flex-grow: 1; overflow-y: auto; max-height: 500px; background: #ffffff; }
+        .question-image-container { width: 100%; margin-bottom: 25px; border-bottom: 1px dashed #ddd; padding-bottom: 15px; }
+        .question-image-container img { max-width: 100%; height: auto; display: block; }
+        .option-row { display: inline-flex; align-items: center; padding: 12px 25px; border: 1px solid var(--border-color); margin-right: 15px; margin-bottom: 10px; border-radius: 4px; cursor: pointer; background: #fdfdfd; font-weight: bold; }
+        .option-row input { margin-right: 10px; transform: scale(1.3); }
+        .action-bar { background: #f0f0f0; padding: 15px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; }
+        .nta-right { padding: 15px; display: flex; flex-direction: column; background: #f7f9fa; }
+        .profile-box { display: flex; align-items: center; gap: 10px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color); margin-bottom: 15px; }
+        .profile-img { width: 50px; height: 50px; background: #2b579a; border-radius: 4px; }
+        .palette-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; max-height: 300px; overflow-y: auto; padding: 5px; }
+        .palette-btn { height: 40px; display: flex; align-items: center; justify-content: center; font-weight: bold; border: 1px solid #999; cursor: pointer; }
+        
+        .btn-not-visited { background: #ffffff; color: #000; border-radius: 4px; }
+        .btn-not-answered { background: #e74c3c; color: white; border-radius: 50% 50% 0 0; }
+        .btn-answered { background: #2ecc71; color: white; border-radius: 0 0 50% 50%; }
+        .btn-marked { background: #9b59b6; color: white; border-radius: 50%; }
+        .btn-marked-answered { background: #9b59b6; color: white; position: relative; border-radius: 50%; }
+        .btn-marked-answered::after { content: '✓'; position: absolute; bottom: -2px; right: -2px; background: #2ecc71; color: white; font-size: 9px; width: 12px; height: 12px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        
+        .legend-box { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.75rem; margin-top: auto; border-top: 1px solid var(--border-color); padding-top: 15px; }
+        .legend-item { display: flex; align-items: center; gap: 5px; }
+        .legend-badge { width: 22px; height: 22px; border: 1px solid #999; display: inline-block; }
+        
+        .report-screen { text-align: center; padding: 40px 20px; }
+        .score-display { font-size: 3rem; font-weight: bold; color: var(--primary); margin: 20px 0; }
+        .percentile-display { font-size: 2rem; color: #28a745; margin-bottom: 30px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1 id="app-title">JEE Advanced Examination Terminal</h1>
+        <button class="btn-secondary" onclick="window.location.href='new.html'">Exit to Portal</button>
+    </header>
+
+    <div id="exam-view" class="view-section">
+        <div class="nta-header">
+            <span id="exam-title-banner">Loading Assessment...</span>
+            <span id="exam-timer-display">Time Left: 03:00:00</span>
+        </div>
+
+        <div class="nta-layout">
+            <div class="nta-left">
+                <div class="subject-bar" id="subject-navigation-tabs"></div>
+                <div class="question-area">
+                    <h3 id="display-q-number" style="margin-bottom:15px; color: var(--primary-dark);">Question</h3>
+                    <div class="question-image-container" id="display-q-image-zone"></div>
+                    <div style="font-weight: bold; margin-bottom: 10px; font-size: 0.95rem;">Select Response:</div>
+                    <div class="options-container" id="display-options-zone"></div>
+                </div>
+                <div class="action-bar">
+                    <div>
+                        <button class="btn-secondary" onclick="actionClearResponse()">Clear Response</button>
+                        <button class="btn-secondary" onclick="actionMarkForReview()">Mark for Review & Next</button>
+                    </div>
+                    <button class="btn-primary" onclick="actionSaveAndNext()">Save & Next</button>
+                </div>
+            </div>
+
+            <div class="nta-right">
+                <div class="profile-box">
+                    <div class="profile-img"></div>
+                    <div>
+                        <div style="font-weight:bold; font-size:0.9rem;">Candidate Workspace</div>
+                        <div style="font-size:0.8rem; color:#666;">Subject: Live Environment</div>
+                    </div>
+                </div>
+
+                <div style="font-size:0.85rem; font-weight:bold; margin-bottom:10px;">Question Palette:</div>
+                <div class="palette-grid" id="palette-buttons-grid"></div>
+
+                <div class="legend-box">
+                    <div class="legend-item"><span class="legend-badge btn-answered"></span> Answered</div>
+                    <div class="legend-item"><span class="legend-badge btn-not-answered"></span> Not Answered</div>
+                    <div class="legend-item"><span class="legend-badge btn-not-visited"></span> Not Visited</div>
+                    <div class="legend-item"><span class="legend-badge btn-marked"></span> Marked</div>
+                    <div class="legend-item"><span class="legend-badge btn-marked-answered"></span> Marked & Answered</div>
+                </div>
+
+                <button class="btn-success" style="width:100%; margin-top:20px; padding:12px;" onclick="actionSubmitWholeExamAssessment()">Submit Exam</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="report-view" class="view-section hidden card report-screen">
+        <h2>Performance Summary Report Metrics</h2>
+        <div class="score-display" id="metric-final-score">0 / 0</div>
+        <div class="percentile-display" id="metric-percentile-rank">Calculated Percentile: -- %</div>
+        
+        <div style="max-width:550px; margin: 0 auto 30px auto; text-align:left; background:#f0f3f6; padding:20px; border-radius:6px; border: 1px solid #ddd;">
+            <p style="margin-bottom:10px; font-size: 1.05rem;" id="stat-total-correct">Correct Allocations: --</p>
+            <p style="margin-bottom:10px; font-size: 1.05rem;" id="stat-total-wrong">Negative Wrong Steps: --</p>
+            <p style="font-size: 1.05rem;" id="stat-total-unattempted">Skipped Items Count: --</p>
+        </div>
+        <button class="btn-primary" style="padding:12px 40px;" onclick="window.location.href='new.html'">Return to Portal</button>
+    </div>
+</div>
+
+<script>
+    let examState = { questions: [], currentIndex: 0, currentSubject: '', responses: {}, status: {} };
+    let timerDuration = 3 * 60 * 60; // 3 hours in seconds
+    let clockInterval;
+
+    window.onload = function() {
+        const targetActiveId = localStorage.getItem('jee_exam_active_project_id');
+        const dbStr = localStorage.getItem('jee_advanced_workspace_projects');
+
+        if (!targetActiveId || !dbStr) return alert("No test selected! Please return to new.html.");
+
+        try {
+            const project = JSON.parse(dbStr)[targetActiveId];
+            if (!project || project.questions.length === 0) return alert("Invalid Test configuration.");
+
+            document.getElementById('exam-title-banner').innerText = project.name;
+            examState.questions = project.questions;
+            examState.questions.forEach((_, i) => examState.status[i] = 'not-visited');
+            examState.currentSubject = examState.questions[0].subject;
+
+            startExamTimer();
+            renderSubjectTabsNavigationBar();
+            renderActiveQuestionIndexBlock();
+        } catch (error) { console.error(error); alert("Failure loading mock sequence map."); }
+    };
+
+    function startExamTimer() {
+        const display = document.getElementById('exam-timer-display');
+        clockInterval = setInterval(() => {
+            timerDuration--;
+            if (timerDuration <= 0) {
+                clearInterval(clockInterval);
+                display.innerText = "Time Left: 00:00:00";
+                alert("Time is up! The exam will now automatically submit.");
+                actionSubmitWholeExamAssessment(true); // pass true for forced submission
+            } else {
+                let h = Math.floor(timerDuration / 3600).toString().padStart(2, '0');
+                let m = Math.floor((timerDuration % 3600) / 60).toString().padStart(2, '0');
+                let s = (timerDuration % 60).toString().padStart(2, '0');
+                display.innerText = `Time Left: ${h}:${m}:${s}`;
+            }
+        }, 1000);
+    }
+
+    function renderSubjectTabsNavigationBar() {
+        const tabsContainer = document.getElementById('subject-navigation-tabs');
+        tabsContainer.innerHTML = '';
+        const subjects = [...new Set(examState.questions.map(q => q.subject))];
+
+        subjects.forEach(sub => {
+            const tab = document.createElement('div');
+            tab.className = `subject-tab ${examState.currentSubject === sub ? 'active' : ''}`;
+            tab.innerText = sub;
+            tab.onclick = () => {
+                examState.currentSubject = sub;
+                const idx = examState.questions.findIndex(q => q.subject === sub);
+                if (idx !== -1) jumpToQuestionIndex(idx);
+            };
+            tabsContainer.appendChild(tab);
+        });
+    }
+
+    function renderActiveQuestionIndexBlock() {
+        const qIdx = examState.currentIndex;
+        const qData = examState.questions[qIdx];
+        if (!qData) return;
+
+        if (examState.status[qIdx] === 'not-visited') examState.status[qIdx] = 'not-answered';
+        examState.currentSubject = qData.subject;
+        renderSubjectTabsNavigationBar();
+
+        document.getElementById('display-q-number').innerText = `${qData.subject} - Question ${qIdx + 1} [${qData.type}]`;
+        document.getElementById('display-q-image-zone').innerHTML = `<img src="${qData.image}" alt="Question Content">`;
+
+        const optionsZone = document.getElementById('display-options-zone');
+        optionsZone.innerHTML = '';
+        const response = examState.responses[qIdx];
+
+        if (qData.type === 'Single' || qData.type === 'Multiple') {
+            const inType = qData.type === 'Single' ? 'radio' : 'checkbox';
+            ['A', 'B', 'C', 'D'].forEach(key => {
+                const checked = (Array.isArray(response) && response.includes(key)) ? 'checked' : '';
+                const optRow = document.createElement('label');
+                optRow.className = 'option-row';
+                optRow.innerHTML = `<input type="${inType}" name="nta-answer-choices" value="${key}" ${checked}> <span>Option (${key})</span>`;
+                optionsZone.appendChild(optRow);
+            });
+        } else if (qData.type === 'Integer') {
+            optionsZone.innerHTML = `<input type="number" id="nta-integer-blank-input" value="${response !== undefined ? response : ''}" style="max-width:300px; padding:12px; font-size:1.2rem; border:2px solid #aaa; border-radius:4px;" placeholder="Enter integer answer...">`;
+        }
+        rebuildQuestionPaletteGridMap();
+    }
+
+    function rebuildQuestionPaletteGridMap() {
+        const grid = document.getElementById('palette-buttons-grid');
+        grid.innerHTML = '';
+        examState.questions.forEach((q, idx) => {
+            if (q.subject !== examState.currentSubject) return;
+            const btn = document.createElement('button');
+            btn.className = `palette-btn btn-${examState.status[idx]}`;
+            btn.innerText = idx + 1;
+            btn.onclick = () => jumpToQuestionIndex(idx);
+            if (idx === examState.currentIndex) {
+                btn.style.border = '2px solid #000'; btn.style.transform = 'scale(1.1)'; btn.style.boxShadow = '0 0 5px rgba(0,0,0,0.3)';
+            }
+            grid.appendChild(btn);
+        });
+    }
+
+    function jumpToQuestionIndex(idx) { examState.currentIndex = idx; renderActiveQuestionIndexBlock(); }
+
+    function captureActiveSelectionsFromInputControls() {
+        const qData = examState.questions[examState.currentIndex];
+        if (qData.type === 'Single' || qData.type === 'Multiple') {
+            const nodes = Array.from(document.querySelectorAll('input[name="nta-answer-choices"]:checked'));
+            return nodes.length > 0 ? nodes.map(n => n.value) : null;
+        } else {
+            const inputField = document.getElementById('nta-integer-blank-input');
+            return inputField && inputField.value.trim() !== "" ? inputField.value.trim() : null;
+        }
+    }
+
+    function updateState(statusStr) {
+        const payload = captureActiveSelectionsFromInputControls();
+        if (payload !== null) { examState.responses[examState.currentIndex] = payload; examState.status[examState.currentIndex] = statusStr; } 
+        else { delete examState.responses[examState.currentIndex]; examState.status[examState.currentIndex] = statusStr === 'answered' ? 'not-answered' : 'marked'; }
+        
+        const subj = examState.currentSubject;
+        let nextIdx = examState.questions.findIndex((q, i) => i > examState.currentIndex && q.subject === subj);
+        if (nextIdx !== -1) { examState.currentIndex = nextIdx; renderActiveQuestionIndexBlock(); }
+        else { alert("Section boundary limit reached. Select unattempted questions from the palette."); rebuildQuestionPaletteGridMap(); }
+    }
+
+    function actionSaveAndNext() { updateState('answered'); }
+    function actionMarkForReview() { updateState(captureActiveSelectionsFromInputControls() !== null ? 'marked-answered' : 'marked'); }
+    function actionClearResponse() { delete examState.responses[examState.currentIndex]; examState.status[examState.currentIndex] = 'not-answered'; renderActiveQuestionIndexBlock(); }
+
+    function actionSubmitWholeExamAssessment(forceSubmit = false) {
+        if (!forceSubmit && !confirm("Confirm intent to submit your test session?")) return;
+        
+        clearInterval(clockInterval);
+
+        let marks = 0, correct = 0, wrong = 0, skipped = 0, maxPoints = 0;
+        examState.questions.forEach((q, idx) => {
+            const response = examState.responses[idx];
+            let itemMax = q.type === 'Multiple' ? 4 : 3;
+            let itemNeg = q.type === 'Multiple' ? -2 : (q.type === 'Single' ? -1 : 0);
+            maxPoints += itemMax;
+
+            if (response == null) { skipped++; return; }
+
+            if (q.type === 'Single' || q.type === 'Multiple') {
+                const key = [...q.correct], userKey = [...response];
+                const isMatch = (key.length === userKey.length) && userKey.every(val => key.includes(val));
+                if (isMatch) { marks += itemMax; correct++; } else { marks += itemNeg; wrong++; }
+            } else {
+                if (String(q.correct).trim() === String(response).trim()) { marks += itemMax; correct++; } 
+                else { marks += itemNeg; wrong++; }
+            }
+        });
+
+        let percent = (marks / maxPoints) * 100;
+        if (percent < 0) percent = 0;
+        let percentile = 50 + (percent / 2);
+        if (percent > 90) percentile = 99.1 + ((percent - 90) * 0.09);
+
+        document.getElementById('exam-view').classList.add('hidden');
+        document.getElementById('report-view').classList.remove('hidden');
+
+        document.getElementById('metric-final-score').innerText = `${marks} / ${maxPoints} Marks`;
+        document.getElementById('metric-percentile-rank').innerText = `Simulated Rank Percentile: ${percentile.toFixed(2)} %ile`;
+        document.getElementById('stat-total-correct').innerText = `Correct Allocations: ${correct} Items`;
+        document.getElementById('stat-total-wrong').innerText = `Negative Wrong Steps: ${wrong} Questions`;
+        document.getElementById('stat-total-unattempted').innerText = `Skipped Items Count: ${skipped} Unanswered`;
+    }
+</script>
+</body>
+</html>
